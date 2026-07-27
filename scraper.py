@@ -1,69 +1,70 @@
 from playwright.sync_api import sync_playwright
 import re
 
-url = "https://www.x-kom.pl/p/1292320-procesor-amd-ryzen-7-amd-ryzen-7-9800x3d.html"
 
-def clen_price(price_str: str) -> float:
-    if not price_str:
-        print(f"Brak ciągu znaków do czyszczenia")
-        return 0.0
+class PriceCleaner:
+    @staticmethod
+    def clean(price_str: str) -> float:
+        if not price_str:
+            print(f"Brak ciągu znaków do czyszczenia")
+            return 0.0
 
-    try:
+        try:
 
-        price_str = price_str.replace(",", ".")
-        clean_str = re.sub(r'[^\d.]', '', price_str)
-        return float(clean_str)
+            price_str = price_str.replace(",", ".")
+            clean_str = re.sub(r'[^\d.]', '', price_str)
+            return float(clean_str)
 
-    except Exception as e:
-        print(f"Błąd podczas czyszczenia ceny {e}")
-        return 0.0
+        except Exception as e:
+            print(f"Błąd podczas czyszczenia ceny {e}")
+            return 0.0
 
 prawidlowa_cena = None
 browser = None
 
-with sync_playwright() as p:
 
-    try:
+class XkomScraper:
+    def __init__(self, url: str):
+        self.url = url
 
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(url)
+    def get_price(self) -> float:
+        with sync_playwright() as p:
 
-        cookie_btn = page.locator('button:has-text("Zaakceptuj"), button:has-text("Zgadzam się")')
-        if cookie_btn.is_visible():
-            cookie_btn.click()
+            try:
 
-        try:
+                browser = p.chromium.launch(headless=True)
+                page = browser.new_page()
+                page.goto(self.url)
 
-            ceny = page.locator('text=/\\d+.*zł/').all()
+                cookie_btn = page.locator('button:has-text("Zaakceptuj"), button:has-text("Zgadzam się")')
+                if cookie_btn.is_visible():
+                    cookie_btn.click()
 
-        except Exception as e:
-            print(e)
+                try:
 
-        for cena_elem in ceny:
-            tekst = cena_elem.inner_text().strip()
+                    heading = page.locator('h1').first
+                    name = heading.inner_text().strip()
+                    prices = page.locator('text=/\\d+.*zł/').all()
 
-            if "-" in tekst or "/" in tekst or "od" in tekst:
-                continue
+                except Exception as e:
+                    print(e)
 
-            prawidlowa_cena = tekst
-            break
+                for cena_elem in prices:
+                    text = cena_elem.inner_text().strip()
 
+                    if "-" in text or "/" in text or "od" in text:
+                        continue
 
-        print(f"Znaleziona {prawidlowa_cena}")
-        browser.close()
-
-    except Exception as e:
-        print(f"Błąd scrapera {e}")
-
-    finally:
-        if browser:
-            browser.close()
-
-if prawidlowa_cena:
-    price_for_database = clen_price(prawidlowa_cena)
-    print(f"Cena do bazy: {price_for_database}")
-else:
-    print("Nie udało się pobrać ceny.")
+                    correct_price = text
+                    break
 
 
+                if correct_price:
+                    return PriceCleaner.clean(correct_price), name
+
+            except Exception as e:
+                print(f"Błąd scrapera {e}")
+
+            finally:
+                if browser:
+                    browser.close()
