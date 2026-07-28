@@ -38,7 +38,7 @@ class DatabaseMenager:
                     VALUES (?, ?, ?, ?, ?)
                 '''
 
-        now = datetime.strptime("%Y-%m-%d %H:%M:%S")
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         try:
             with self.get_connect() as conn:
