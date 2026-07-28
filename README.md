@@ -21,6 +21,16 @@ A Python-based application designed to scrape and track product prices from e-co
 
 ---
 
+## Future
+
+[ ] More Stores: Add support for additional e-commerce platforms (e.g., MediaExpert).
+
+[ ] Price Drop Alerts: Implement email or Telegram notifications when a price drops below a threshold.
+
+[ ] Web Dashboard / Charts: Build a simple UI (e.g., using Streamlit or Flask) to display historical price charts.
+
+[ ] Dockerization & Home Lab Deployment: Containerize the app with Docker (including Playwright's browser dependencies) and deploy it on a dedicated home server (old laptop) for 24/7 automated tracking.
+
 ## How to Download
 ```bash
 git clone [https://github.com/mebiba-hub/PriceTracker.git](https://github.com/mebiba-hub/PriceTracker.git)
