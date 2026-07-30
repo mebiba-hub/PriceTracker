@@ -69,3 +69,13 @@ class DatabaseMenager:
             cursor.execute(query, (f"%{product_name}%", ))
             return cursor.fetchall()
 
+    def get_lowest_price_ever(self, product_name: str) -> float:
+        query = '''
+                    SELECT min(price)
+                    FROM price_history 
+                    WHERE product_name LIKE ?
+                '''
+        with self.get_connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, (f"%{product_name}%",))
+            return cursor.fetchone()[0]

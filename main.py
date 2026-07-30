@@ -27,6 +27,5 @@ def main():
         cena, sklep, data_pomiaru = row
         print(f"Data: {data_pomiaru} | Sklep: {sklep} | Cena: {cena} zł")
 
-
 if __name__ == "__main__":
     main()
